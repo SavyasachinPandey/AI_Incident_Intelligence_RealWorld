@@ -1,0 +1,44 @@
+{
+    "model": "BiLSTM + Attention",
+    "evaluation_split": "test",
+    "test_cases": 30,
+    "test_windows": 1458,
+    "accuracy": 0.9465020576131687,
+    "precision": 0.9896142433234422,
+    "recall": 0.9037940379403794,
+    "f1_score": 0.9447592067988668,
+    "false_positive_rate": 0.009722222222222222,
+    "confusion_matrix": {
+        "true_negative": 713,
+        "false_positive": 7,
+        "false_negative": 71,
+        "true_positive": 667
+    },
+    "classification_report": {
+        "normal": {
+            "precision": 0.9094387755102041,
+            "recall": 0.9902777777777778,
+            "f1-score": 0.9481382978723404,
+            "support": 720.0
+        },
+        "anomalous": {
+            "precision": 0.9896142433234422,
+            "recall": 0.9037940379403794,
+            "f1-score": 0.9447592067988668,
+            "support": 738.0
+        },
+        "accuracy": 0.9465020576131687,
+        "macro avg": {
+            "precision": 0.9495265094168232,
+            "recall": 0.9470359078590787,
+            "f1-score": 0.9464487523356035,
+            "support": 1458.0
+        },
+        "weighted avg": {
+            "precision": 0.9500214197119667,
+            "recall": 0.9465020576131687,
+            "f1-score": 0.9464278937487305,
+            "support": 1458.0
+        }
+    }
+}
