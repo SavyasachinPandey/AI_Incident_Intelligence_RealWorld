@@ -12,5 +12,5 @@ networkx
 drain3
 
 # Dashboard
-streamlit
+streamlit>=1.26
 plotly

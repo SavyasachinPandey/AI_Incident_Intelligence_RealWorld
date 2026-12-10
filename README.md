@@ -21,9 +21,10 @@ AI Incident Intelligence is designed to help understand application failures by 
    - Evidence-based propagation engine.
    - Identifies potentially affected downstream services.
 
-4. **Incident Explanation**
+4. **LLM Incident Explanation**
    - Generates structured incident reports from analysis results.
-   - Currently template-based and deterministic (no language model is called), so reports only state facts produced by the models above.
+   - Optionally uses a local LLM (via [Ollama](https://ollama.com)) to write the explanation, constrained to the facts produced by the models above.
+   - Falls back to a deterministic template when the LLM is off or unavailable.
 
 5. **Interactive Dashboard**
    - Streamlit-based dashboard.
@@ -140,6 +141,37 @@ streamlit run dashboard/app.py
 
 The dashboard reads the saved results in `outputs/reports/`, so it runs without the raw dataset.
 
+## Local LLM Explanations (optional)
+
+Incident explanations can be written by a local model through Ollama. No API key is needed and nothing leaves your machine.
+
+1. Install Ollama from https://ollama.com.
+2. Pull a model and make sure the server is running:
+
+   ```bash
+   ollama pull llama3.2
+   ollama serve
+   ```
+
+3. In the dashboard, turn on **Use local LLM (Ollama)** before clicking **Generate Incident Explanation**.
+
+To generate reports for all incidents from the command line:
+
+```bash
+python src/llm/llm_explainer.py          # template explanations
+python src/llm/llm_explainer.py --llm    # local LLM explanations
+```
+
+Reports are saved to `outputs/reports/llm_explanations/`. Each report states whether its explanation came from the LLM or the template; if Ollama is not reachable, the template is used automatically.
+
+Settings (environment variables):
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `OLLAMA_MODEL` | `llama3.2` | Model name to use |
+| `OLLAMA_URL` | `http://localhost:11434` | Ollama server address |
+| `OLLAMA_TIMEOUT` | `120` | Request timeout in seconds |
+
 ## Models and Evaluation
 
 The repository includes trained model artifacts and evaluation reports. Results on the held-out test split (30 incident cases):
@@ -167,7 +199,7 @@ Re-running the preprocessing, training, or propagation scripts requires the raw 
 
 - Real-time log and metric ingestion.
 - Improved incident correlation.
-- LLM-based incident explanations.
+- Richer LLM explanations using raw metric values and log excerpts.
 - Production deployment and monitoring.
 
 ## Author

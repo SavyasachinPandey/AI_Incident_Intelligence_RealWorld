@@ -1,11 +1,31 @@
 
 from pathlib import Path
+import argparse
+import json
+import os
+import urllib.error
+import urllib.request
+
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 
 RESULTS = ROOT / "outputs/reports/propagation_v2/propagation_results_v2.csv"
 OUTPUT = ROOT / "outputs/reports/llm_explanations"
+
+# Local LLM settings (Ollama). Override with environment variables.
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2")
+OLLAMA_TIMEOUT = int(os.getenv("OLLAMA_TIMEOUT", "120"))
+
+LLM_SYSTEM_PROMPT = (
+    "You are an incident analyst writing for an on-call engineer. "
+    "Rewrite the factual incident summary you are given into a clear "
+    "explanation of 3 to 5 sentences. Use only the facts provided. "
+    "Do not invent metric values, timestamps, causes, or services. "
+    "Make clear that the root cause and fault type are model predictions, "
+    "not confirmed diagnoses. Reply with the explanation text only."
+)
 
 
 FAULT_ACTIONS = {
@@ -118,12 +138,96 @@ def get_recommendations(fault_type, root_cause, affected):
     return list(dict.fromkeys(recommendations))
 
 
-def generate_report(incident):
+def ollama_available():
+    """Return True if a local Ollama server responds."""
+
+    try:
+        with urllib.request.urlopen(f"{OLLAMA_URL}/api/tags", timeout=3):
+            return True
+    except (urllib.error.URLError, OSError, ValueError):
+        return False
+
+
+def generate_llm_explanation(incident, factual_explanation):
+    """Ask the local Ollama model to rewrite the factual explanation.
+
+    Raises RuntimeError if Ollama cannot be reached or returns nothing.
+    """
+
+    facts = {
+        "incident_id": incident["case_id"],
+        "predicted_root_cause_service": incident["root_cause"],
+        "predicted_fault_type": incident["fault_type"],
+        "prediction_confidence": f"{incident['root_cause_confidence']:.2%}",
+        "metric_supported_affected_services": [
+            {
+                "service": item["service"],
+                "observed_metrics": str(item["observed_metrics"])
+            }
+            for item in incident["affected_services"]
+        ],
+        "factual_summary": factual_explanation,
+    }
+
+    payload = json.dumps({
+        "model": OLLAMA_MODEL,
+        "system": LLM_SYSTEM_PROMPT,
+        "prompt": "Incident facts (JSON):\n" + json.dumps(facts, indent=2),
+        "stream": False,
+        "options": {"temperature": 0.2},
+    }).encode("utf-8")
+
+    request = urllib.request.Request(
+        f"{OLLAMA_URL}/api/generate",
+        data=payload,
+        headers={"Content-Type": "application/json"},
+    )
+
+    try:
+        with urllib.request.urlopen(request, timeout=OLLAMA_TIMEOUT) as response:
+            body = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as error:
+        detail = error.read().decode("utf-8", errors="replace")
+        raise RuntimeError(
+            f"Ollama returned HTTP {error.code}: {detail}. "
+            f"Is the model pulled? Try: ollama pull {OLLAMA_MODEL}"
+        ) from error
+    except (urllib.error.URLError, OSError) as error:
+        raise RuntimeError(
+            f"Could not reach Ollama at {OLLAMA_URL}. "
+            "Is it running? Try: ollama serve"
+        ) from error
+
+    text = str(body.get("response", "")).strip()
+
+    if not text:
+        raise RuntimeError("Ollama returned an empty response.")
+
+    return text
+
+
+def generate_report(incident, use_llm=False):
+    """Build the incident report.
+
+    With use_llm=True the explanation is written by a local Ollama model.
+    If Ollama fails, the deterministic template explanation is used instead
+    and the report says so.
+    """
 
     affected = incident["affected_services"]
 
-    # Deterministic explanation: no LLM rewriting or invented facts.
+    # Deterministic explanation built only from model outputs.
     explanation = build_factual_explanation(incident)
+    explanation_source = "Template (deterministic)"
+
+    if use_llm:
+        try:
+            explanation = generate_llm_explanation(incident, explanation)
+            explanation_source = f"Local LLM (Ollama, {OLLAMA_MODEL})"
+        except RuntimeError as error:
+            explanation_source = (
+                f"Template (deterministic). LLM unavailable: {error}"
+            )
 
     recommendations = get_recommendations(
         incident["fault_type"],
@@ -142,6 +246,8 @@ def generate_report(incident):
         f"Prediction Confidence: {incident['root_cause_confidence']:.2%}",
         "",
         "2. INCIDENT EXPLANATION",
+        f"Source: {explanation_source}",
+        "",
         explanation,
         "",
         "3. METRIC-SUPPORTED AFFECTED SERVICES"
@@ -175,6 +281,23 @@ def generate_report(incident):
 
 
 def main():
+
+    parser = argparse.ArgumentParser(
+        description="Generate incident reports from propagation results."
+    )
+    parser.add_argument(
+        "--llm",
+        action="store_true",
+        help="Write explanations with a local Ollama model "
+             "(falls back to the template if Ollama is unavailable).",
+    )
+    args = parser.parse_args()
+
+    if args.llm and not ollama_available():
+        print(
+            f"Warning: Ollama not reachable at {OLLAMA_URL}; "
+            "using template explanations."
+        )
 
     if not RESULTS.exists():
         raise FileNotFoundError(f"Results not found: {RESULTS}")
@@ -219,7 +342,7 @@ def main():
         print(f"\n[{generated + failed + 1}/{len(root_rows)}] {case_id}")
 
         try:
-            report = generate_report(incident)
+            report = generate_report(incident, use_llm=args.llm)
 
             (OUTPUT / f"{case_id}.txt").write_text(
                 report,

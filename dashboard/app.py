@@ -896,12 +896,27 @@ elif page == "Incident Report":
 
                 st.divider()
 
+                use_llm = st.toggle(
+                    "Use local LLM (Ollama)",
+                    value=False,
+                    help=(
+                        "Writes the explanation with a local Ollama model. "
+                        "Falls back to the template if Ollama is not running."
+                    )
+                )
+
                 if st.button("✨ Generate Incident Explanation"):
                     try:
                         from src.llm.llm_explainer import generate_report
 
-                        with st.spinner("Generating incident report..."):
-                            report = generate_report(incident)
+                        spinner_text = (
+                            "Generating incident report with local LLM..."
+                            if use_llm
+                            else "Generating incident report..."
+                        )
+
+                        with st.spinner(spinner_text):
+                            report = generate_report(incident, use_llm=use_llm)
 
                         st.session_state["incident_report"] = report
                         st.session_state["incident_report_case"] = selected_case
