@@ -4,7 +4,7 @@
     "device": "cpu",
     "epochs": 20,
     "best_validation_f1": 0.9755415793151643,
-    "best_model": "models\\logrobust\\best_model.pt",
+    "best_model": "models/logrobust/best_model.pt",
     "history": [
         {
             "epoch": 1,
