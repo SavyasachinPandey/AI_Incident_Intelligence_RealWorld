@@ -863,21 +863,36 @@ class PropagationEngine:
                 "Some RCA windows have missing predictions"
             )
 
-        # Common validation cases
+        # Both modalities must cover the same held-out cases. Do not
+        # silently discard cases by taking an intersection.
+        for name, frame in [("logs", logs), ("RCA", rca)]:
+            if frame.duplicated(["case_id", "window_start"]).any():
+                raise ValueError(
+                    f"{name} contains duplicate case/window rows"
+                )
 
-        cases = sorted(
-            set(logs["case_id"])
-            & set(rca["case_id"])
-        )
+        log_cases = set(logs["case_id"].astype(str))
+        rca_cases = set(rca["case_id"].astype(str))
+
+        if log_cases != rca_cases:
+            only_logs = sorted(log_cases - rca_cases)
+            only_rca = sorted(rca_cases - log_cases)
+            raise ValueError(
+                "Log/RCA case coverage mismatch. "
+                f"Only in logs: {only_logs[:10]}; "
+                f"only in RCA: {only_rca[:10]}"
+            )
+
+        cases = sorted(log_cases)
 
         print(
-            "\nCommon validation cases:",
+            "\nAligned validation cases:",
             len(cases),
         )
 
         if not cases:
             raise ValueError(
-                "No common validation cases found"
+                "No validation cases found"
             )
 
         # Propagation
