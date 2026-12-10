@@ -348,7 +348,7 @@ def main():
         "device": str(DEVICE),
         "epochs": EPOCHS,
         "best_validation_f1": best_val_f1,
-        "best_model": str(MODEL_FILE.relative_to(ROOT)),
+        "best_model": MODEL_FILE.relative_to(ROOT).as_posix(),
         "history": history,
     }
 

@@ -84,9 +84,16 @@ def build_factual_explanation(incident):
     return explanation
 
 
+# The RCA model uses short labels (e.g. "mem"); map them to FAULT_ACTIONS keys.
+FAULT_ALIASES = {
+    "mem": "memory",
+}
+
+
 def get_recommendations(fault_type, root_cause, affected):
 
     fault = str(fault_type).strip().lower()
+    fault = FAULT_ALIASES.get(fault, fault)
 
     actions = FAULT_ACTIONS.get(
         fault,

@@ -27,6 +27,6 @@ Thumbs.db
 # Dataset backups and caches
 **/*_backup/
 **/backup/
-**/cache/data/raw/ 
+**/cache/
 data/processed/
 data/raw/

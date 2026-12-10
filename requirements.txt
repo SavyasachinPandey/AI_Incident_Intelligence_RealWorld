@@ -1,0 +1,16 @@
+# Core
+numpy
+pandas
+pyarrow
+scipy
+scikit-learn
+joblib
+torch
+
+# Pipeline
+networkx
+drain3
+
+# Dashboard
+streamlit
+plotly
