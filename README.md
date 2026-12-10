@@ -195,6 +195,18 @@ The raw and processed datasets are excluded from this GitHub repository because 
 
 Re-running the preprocessing, training, or propagation scripts requires the raw data in `data/raw/` and the generated files in `data/processed/` (including the fitted vectorizers, imputer, and scaler), which are not part of this repository.
 
+## Evaluation Scope and Current Limitations
+
+The reported test metrics are offline results on the included evaluation artifacts; they are not a guarantee of production performance.
+
+- The RCA split is case-disjoint, but it is randomized within each service/fault combination. It therefore evaluates held-out cases from combinations represented during training; it does not establish generalization to unseen service/fault combinations.
+- The LogRobust report evaluates log windows from the configured test repetition. The current experiment does not establish generalization to entirely unseen incident families.
+- The propagation script currently runs inference on validation repetition 2. Its classifications are evidence assessments, not a separately benchmarked propagation model; no independent propagation precision/recall/F1 report is currently provided.
+- Propagation follows observed parent/child service relationships in traces and checks post-injection metric shifts against a pre-injection baseline. A topology relationship alone is not proof of an affected service.
+- The LLM rewrites a structured factual summary and has a deterministic fallback. Automated factuality or hallucination scoring has not yet been performed; review LLM-generated text before operational use.
+- The dashboard displays saved outputs. It does not currently ingest live telemetry or provide real-time incident detection.
+- Raw and processed datasets are not included in this repository. Reproducing training and end-to-end propagation requires obtaining the original dataset and generating the documented intermediate artifacts locally.
+
 ## Future Improvements
 
 - Real-time log and metric ingestion.
