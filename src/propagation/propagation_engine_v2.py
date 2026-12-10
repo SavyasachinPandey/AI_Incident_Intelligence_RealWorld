@@ -871,19 +871,24 @@ class PropagationEngine:
                     f"{name} contains duplicate case/window rows"
                 )
 
-        log_cases = set(logs["case_id"].astype(str))
-        rca_cases = set(rca["case_id"].astype(str))
+        # Validate exact case/window alignment, not just matching case IDs.
+        log_keys = set(
+            zip(logs["case_id"].astype(str), logs["window_start"].astype(str))
+        )
+        rca_keys = set(
+            zip(rca["case_id"].astype(str), rca["window_start"].astype(str))
+        )
 
-        if log_cases != rca_cases:
-            only_logs = sorted(log_cases - rca_cases)
-            only_rca = sorted(rca_cases - log_cases)
+        if log_keys != rca_keys:
+            only_logs = sorted(log_keys - rca_keys)
+            only_rca = sorted(rca_keys - log_keys)
             raise ValueError(
-                "Log/RCA case coverage mismatch. "
+                "Log/RCA case-window coverage mismatch. "
                 f"Only in logs: {only_logs[:10]}; "
                 f"only in RCA: {only_rca[:10]}"
             )
 
-        cases = sorted(log_cases)
+        cases = sorted(logs["case_id"].astype(str).unique())
 
         print(
             "\nAligned validation cases:",
