@@ -197,6 +197,13 @@ def generate_llm_explanation(incident, factual_explanation):
             f"Could not reach Ollama at {OLLAMA_URL}. "
             "Is it running? Try: ollama serve"
         ) from error
+    except (ValueError, UnicodeDecodeError) as error:
+        raise RuntimeError(
+            "Ollama returned an invalid JSON or text response."
+        ) from error
+
+    if not isinstance(body, dict):
+        raise RuntimeError("Ollama returned an unexpected response format.")
 
     text = str(body.get("response", "")).strip()
 
@@ -224,7 +231,10 @@ def generate_report(incident, use_llm=False):
         try:
             explanation = generate_llm_explanation(incident, explanation)
             explanation_source = f"Local LLM (Ollama, {OLLAMA_MODEL})"
-        except RuntimeError as error:
+        except Exception as error:
+            # Keep report generation available even if Ollama returns an
+            # unexpected response or a client-side parsing error occurs.
+            explanation = build_factual_explanation(incident)
             explanation_source = (
                 f"Template (deterministic). LLM unavailable: {error}"
             )
