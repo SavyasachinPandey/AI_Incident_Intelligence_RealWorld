@@ -1,0 +1,124 @@
+{
+  "dataset": "full",
+  "model": "LogisticRegression",
+  "selection_metric": "validation_case_macro_f1",
+  "selected_C": 1.0,
+  "validation_accuracy": 1.0,
+  "validation_macro_f1": 1.0,
+  "training_cases": 30,
+  "validation_cases": 30,
+  "training_rows": 150,
+  "validation_rows": 150,
+  "feature_count": 49,
+  "excluded_features": [
+    "diskio_mean_mean",
+    "diskio_mean_max_abs",
+    "diskio_delta_mean",
+    "diskio_delta_max_abs"
+  ],
+  "regularization_candidates": [
+    {
+      "C": 1.0,
+      "validation_accuracy": 1.0,
+      "validation_macro_f1": 1.0
+    },
+    {
+      "C": 0.1,
+      "validation_accuracy": 0.9666666666666667,
+      "validation_macro_f1": 0.9664335664335665
+    },
+    {
+      "C": 0.01,
+      "validation_accuracy": 0.9333333333333333,
+      "validation_macro_f1": 0.9314285714285713
+    },
+    {
+      "C": 0.001,
+      "validation_accuracy": 0.9,
+      "validation_macro_f1": 0.8978621378621379
+    }
+  ],
+  "validation_classification_report": {
+    "checkoutservice": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 6.0
+    },
+    "currencyservice": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 6.0
+    },
+    "emailservice": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 6.0
+    },
+    "productcatalogservice": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 6.0
+    },
+    "recommendationservice": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 6.0
+    },
+    "accuracy": 1.0,
+    "macro avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 30.0
+    },
+    "weighted avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 30.0
+    }
+  },
+  "validation_confusion_matrix": [
+    [
+      6,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      6,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      6,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      6,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      6
+    ]
+  ],
+  "test_evaluated": false
+}
